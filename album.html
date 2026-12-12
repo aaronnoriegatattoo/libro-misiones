@@ -1,0 +1,55 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Álbum del refugio</title>
+<meta name="theme-color" content="#2f4d38">
+<link rel="manifest" href="manifest.json">
+<link href="https://fonts.googleapis.com/css2?family=Caveat:wght@700&family=Nunito:wght@400;700&display=swap" rel="stylesheet">
+<script src="config.js"></script>
+<style>
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:#2f4d38;color:#f6f1e3;font:16px/1.5 Nunito,system-ui,sans-serif;padding:20px 16px 40px}
+main{max-width:1000px;margin:auto}
+h1{font:700 clamp(44px,10vw,64px)/1 Caveat,cursive;color:#e9c46a;margin:10px 0 4px;text-align:center}
+.s{text-align:center;color:#c9d6c8;margin:0 0 20px}
+.bar{display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin-bottom:22px}
+.bar a,.bar button{min-height:44px;padding:0 18px;border-radius:22px;border:0;background:rgba(246,241,227,.2);color:#fff;font:inherit;font-weight:700;display:inline-flex;align-items:center;text-decoration:none;cursor:pointer}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,260px),1fr));gap:26px 20px}
+article{background:#fff;color:#1f2a22;padding:12px 12px 10px;box-shadow:0 8px 20px rgba(0,0,0,.3)}
+article:nth-child(odd){transform:rotate(-1deg)}article:nth-child(even){transform:rotate(1deg)}
+article img{display:block;width:100%;aspect-ratio:4/3;object-fit:cover;background:#ddd}
+h2{margin:8px 0 0;font-size:17px}
+.d{color:#777;font-size:13px;margin:2px 0 0}
+.n{font:22px/1.2 Caveat,cursive;margin:4px 0 0}
+#vacio{text-align:center;color:#c9d6c8}
+</style>
+</head>
+<body>
+<main>
+<h1>Álbum del refugio</h1>
+<p class="s">Silla de Oso · Coo — fotos de las misiones de todos</p>
+<div class="bar"><a href="index.html">Volver al libro</a><button id="rec">Actualizar</button></div>
+<p id="vacio">Cargando…</p>
+<div class="grid" id="grid"></div>
+</main>
+<script>
+{
+const C=window.LIBRO_CONFIG||{},grid=document.getElementById('grid'),vacio=document.getElementById('vacio');
+const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+async function cargar(){
+  if(!C.url||C.url.includes('TU-PROYECTO')){vacio.textContent='Falta configurar el servidor (config.js).';return}
+  if(!navigator.onLine){vacio.textContent='Sin conexión. El álbum se verá cuando vuelva internet.';return}
+  try{
+    const r=await fetch(`${C.url}/rest/v1/fotos?select=*&order=orden.asc,tomada.asc`,{headers:{apikey:C.key,Authorization:'Bearer '+C.key}});
+    if(!r.ok)throw 0;const filas=await r.json();
+    vacio.textContent=filas.length?'':'Todavía no hay fotos subidas.';
+    grid.innerHTML=filas.map(f=>{const d=new Date(f.tomada);return `<article><img loading="lazy" alt="" src="${esc(C.url)}/storage/v1/object/public/${esc(C.bucket||'fotos')}/${esc(f.ruta)}?v=${d.getTime()}"><h2>${esc(f.orden)}. ${esc(f.titulo)}</h2><p class="d">${esc(f.autor)} · ${esc(d.toLocaleString('es-ES',{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'}))}</p>${f.nota?`<p class="n">${esc(f.nota)}</p>`:''}</article>`}).join('');
+  }catch(e){vacio.textContent='No se pudo cargar el álbum. Prueba en un momento.'}
+}
+document.getElementById('rec').onclick=cargar;addEventListener('online',cargar);cargar();
+}
+</script>
+</body>
+</html>

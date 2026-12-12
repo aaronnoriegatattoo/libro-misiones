@@ -1,0 +1,423 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Libro de misiones del refugio</title>
+<meta name="claude:search" content="Libro de misiones interactivo para una expedición a un refugio de montaña. Se pasan las páginas como un libro con sonido de papel; cada página es un reto que se desbloquea al superar el anterior. Incluye un mapa con el camino que se va pintando, un pasaporte de sellos, fotos tipo polaroid con nota escrita y descarga del álbum final. Parecido a una gincana o un cuaderno de campo de explorador.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Caveat:wght@600;700&family=Nunito:wght@400;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#2f4d38,#14231a);--bg2:light-dark(#3c6146,#1d3325);--paper:#f6f1e3;--ink:#1f2a22;--soft:#5d6b5f;--acc:#e8602c;--line:#d9cfb6;--grain:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .45 0 0 0 0 .38 0 0 0 0 .25 0 0 0 .09 0'/%3E%3C/filter%3E%3Crect width='160' height='160' filter='url(%23n)'/%3E%3C/svg%3E")}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;background:radial-gradient(120% 80% at 50% 0%,var(--bg2),var(--bg));color:#f6f1e3;font:16px/1.5 Nunito,system-ui,sans-serif;overflow:hidden;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;padding:12px;-webkit-tap-highlight-color:transparent}
+h1,h2,.hand{font-family:Caveat,"Segoe Print","Bradley Hand",cursive;font-weight:700;line-height:1.05;margin:0}
+button,label,textarea{font:inherit}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+<link rel="manifest" href="manifest.json">
+<meta name="theme-color" content="#2f4d38">
+<meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<link rel="apple-touch-icon" href="icon-192.png"><link rel="icon" href="icon-192.png">
+<script src="config.js"></script>
+<style>#sync{font-size:13px;color:#c9d6c8;min-height:18px;display:flex;gap:8px;align-items:center}#sync i{width:8px;height:8px;border-radius:50%;background:#9fb39f;display:inline-block}#sync.ok i{background:#7fd18b}#sync.pend i{background:#f2b632}#sync a{color:#f6f1e3}#pinbox{position:fixed;inset:0;z-index:3000;background:rgba(5,10,7,.7);display:flex;align-items:center;justify-content:center;padding:20px}
+#pinbox[hidden]{display:none}
+#pinf{background:#f6f1e3;color:#1f2a22;border-radius:14px;padding:22px;width:min(320px,100%);text-align:center;box-shadow:0 20px 50px rgba(0,0,0,.5)}
+#pinf p{font-size:32px;margin:0 0 12px}
+#pin{width:100%;font:700 32px/1 Nunito,sans-serif;letter-spacing:.5em;text-align:center;padding:10px 0 10px .5em;border:2px solid #d9cfb6;border-radius:10px;background:#fff;color:#1f2a22}
+#pin:focus{outline:none;border-color:#e8602c}
+#pinf div{display:flex;gap:10px;margin-top:14px}
+#pinf button{flex:1;min-height:46px;border:0;border-radius:23px;font:inherit;font-weight:700;cursor:pointer;background:#e4dbc3;color:#1f2a22}
+#pinf button[type=submit]{background:#e8602c;color:#fff}
+.mal{animation:mal .4s}
+@keyframes mal{20%,60%{transform:translateX(-10px)}40%,80%{transform:translateX(10px)}}
+#sol:focus-visible{outline:none}#sol:focus-visible circle+circle{stroke:#fff;stroke-width:3}
+</style>
+</head>
+<body>
+
+<style>
+#book{position:relative;width:min(94vw,calc(80svh*.68),500px);height:min(80svh,740px);perspective:2200px}
+.page{position:absolute;inset:0;transform-origin:left center;transform-style:preserve-3d;transition:transform .85s cubic-bezier(.6,.05,.3,1),visibility 0s 0s}
+.page.flipped{transform:rotateY(-178deg);visibility:hidden;transition:transform .85s cubic-bezier(.6,.05,.3,1),visibility 0s .85s}
+.face{position:absolute;inset:0;backface-visibility:hidden;-webkit-backface-visibility:hidden;border-radius:4px 14px 14px 4px;background:var(--grain),var(--paper);color:var(--ink);box-shadow:0 18px 40px rgba(0,0,0,.35),inset 14px 0 18px -12px rgba(0,0,0,.25)}
+.back{transform:rotateY(180deg);background:var(--grain),linear-gradient(90deg,#e4dbc3,#f6f1e3)}
+.shade{position:absolute;inset:0;border-radius:4px 14px 14px 4px;pointer-events:none;backface-visibility:hidden;-webkit-backface-visibility:hidden;background:linear-gradient(90deg,rgba(0,0,0,.05),rgba(0,0,0,.45));opacity:0;transition:opacity .85s}
+.page.flipped .shade{opacity:1}
+.front{overflow-y:auto;overscroll-behavior:contain;padding:22px 22px 26px 28px;background:var(--grain),repeating-linear-gradient(transparent 0 31px,rgba(120,100,60,.08) 31px 32px),var(--paper)}
+.num{display:flex;justify-content:space-between;align-items:baseline;color:var(--soft);font-size:14px;border-bottom:2px dashed var(--line);padding-bottom:6px;margin-bottom:12px}
+.num b{font-family:Caveat,cursive;font-size:30px;color:var(--acc);line-height:1}
+.page h2{font-size:clamp(34px,9vw,44px);color:var(--ink);margin-bottom:10px}
+.reto{font-size:16px;margin:0 0 10px}
+.extra{font-size:14px;color:var(--soft);margin:0 0 14px;padding-left:10px;border-left:3px solid var(--acc)}
+.foto-obj{font-size:14px;margin:0 0 8px;color:var(--soft)}
+.foto-obj strong{color:var(--ink)}
+.lock{height:100%;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;gap:12px;color:var(--soft)}
+.lock svg{width:70px;height:70px;color:var(--acc)}
+.lock h2{color:var(--soft)}
+</style>
+<div id="sync" role="status"><i></i><span>Guardado en el móvil</span></div>
+<div id="book" aria-live="polite"><div id="luz"></div><div id="cinta"></div></div>
+
+<style>
+.pol{position:relative;background:#fff;padding:10px 10px 6px;box-shadow:0 6px 16px rgba(0,0,0,.18);transform:rotate(-1.5deg);margin:18px auto 4px;max-width:330px}
+.pol::before{content:'';position:absolute;top:-12px;left:50%;width:110px;height:26px;transform:translateX(-50%) rotate(3deg);background:rgba(232,214,160,.72);box-shadow:0 1px 3px rgba(0,0,0,.12)}
+.pol .shot{display:flex;align-items:center;justify-content:center;flex-direction:column;gap:8px;aspect-ratio:4/3;border:2px dashed #b9b09a;color:var(--soft);cursor:pointer;font-size:15px;text-align:center;padding:10px}
+.pol .shot svg{width:46px;height:46px}
+.pol img{display:block;width:100%;aspect-ratio:4/3;object-fit:cover;background:#ddd}
+.pol .cap{font-family:Caveat,cursive;font-size:22px;color:#333;text-align:center;padding-top:4px;min-height:30px}
+.sello{position:absolute;right:-8px;top:-14px;transform:rotate(12deg);border:3px solid var(--acc);color:var(--acc);font-family:Caveat,cursive;font-weight:700;font-size:24px;padding:0 10px;border-radius:8px;background:rgba(255,255,255,.85)}
+.pop{animation:pop .5s cubic-bezier(.3,1.6,.5,1)}
+@keyframes pop{from{transform:rotate(12deg) scale(2.2);opacity:0}}
+.nota{display:block;width:100%;margin-top:12px;border:0;border-bottom:2px dashed var(--line);background:transparent;font:24px/1.2 Caveat,cursive;color:var(--ink);resize:none;padding:4px 2px;min-height:64px}
+.nota:focus{outline:none;border-color:var(--acc)}
+.redo{display:block;text-align:center;font-size:14px;color:var(--soft);text-decoration:underline;cursor:pointer;margin-top:6px;padding:8px}
+input[type=file]{position:absolute;width:1px;height:1px;opacity:0;pointer-events:none}
+.cover .front{background:var(--grain),radial-gradient(120% 90% at 30% 20%,#2e5038,#122017);color:#f6f1e3;display:flex;flex-direction:column;justify-content:space-between;padding:34px 28px 34px 36px;outline:2px dashed rgba(233,196,106,.45);outline-offset:-12px;box-shadow:0 18px 40px rgba(0,0,0,.45),inset 18px 0 22px -12px rgba(0,0,0,.6),inset 0 0 40px rgba(0,0,0,.35)}
+.cover h1{font-size:clamp(50px,14vw,68px);color:#e9c46a;text-shadow:0 1px 0 rgba(0,0,0,.6),0 -1px 0 rgba(255,240,200,.25)}
+#book::before{content:'';position:absolute;top:5px;bottom:5px;right:calc(-1px * (2 + var(--rest,15) * .55));width:calc(1px * (2 + var(--rest,15) * .55));border-radius:0 6px 6px 0;background:repeating-linear-gradient(90deg,#e7dfc8 0 1px,#cfc5aa 1px 2px);box-shadow:3px 6px 14px rgba(0,0,0,.3);transition:all .85s}
+#cinta{position:absolute;right:46px;bottom:-34px;width:16px;height:46px;z-index:998;background:linear-gradient(90deg,#b8441b,#e8602c 50%,#b8441b);clip-path:polygon(0 0,100% 0,100% 100%,50% 80%,0 100%);pointer-events:none;box-shadow:0 2px 4px rgba(0,0,0,.3)}
+.deco{position:absolute;pointer-events:none;opacity:.55}
+.mos{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin:6px 4px}
+.mi{aspect-ratio:1;background:#fff;padding:4px;box-shadow:0 3px 8px rgba(0,0,0,.2)}
+.mi img{width:100%;height:100%;object-fit:cover;display:block}
+.mi span{display:flex;height:100%;align-items:center;justify-content:center;border:2px dashed #d9cfb6;color:#b9b09a;font:700 22px Caveat,cursive}
+.part{position:fixed;left:0;top:0;z-index:2000;pointer-events:none;width:var(--s);height:calc(var(--s)*.6);background:var(--c);border-radius:60% 0 60% 0;animation:vuela var(--d) cubic-bezier(.2,.7,.4,1) forwards}
+.part.chispa{border-radius:50%;height:var(--s);box-shadow:0 0 8px var(--c)}
+@keyframes vuela{0%{transform:translate(var(--x0),var(--y0)) rotate(0) scale(.4);opacity:1}100%{transform:translate(var(--x1),var(--y1)) rotate(var(--r)) scale(1);opacity:0}}
+.cover p{color:#c9d6c8;margin:8px 0 0}
+.cover svg{width:100%;height:auto;max-height:38%}
+.cover input{width:100%;font:22px Caveat,cursive;background:transparent;border:0;border-bottom:2px solid #c9d6c8;color:#fff;padding:6px 2px}
+.cover input:focus{outline:none;border-color:var(--acc)}
+.hint{font-size:14px;color:#9fb39f}
+</style>
+
+<style>
+.mapa svg{width:100%;height:auto;display:block}
+.mapa .prog{transition:stroke-dasharray 1.2s ease}
+.pas{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px 8px;margin-top:8px}
+.st{aspect-ratio:1;border-radius:50%;border:2px dashed #b9b09a;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;color:#a59c86;background:none;cursor:pointer;padding:6px;font-size:12px;line-height:1.1}
+.st b{font:700 30px/1 Caveat,cursive}
+.st.ok{border:3px double var(--acc);color:var(--acc);background:rgba(232,96,44,.07)}
+.st.ok span{font-weight:700}
+.st:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+.dl{display:block;margin:16px auto 0;min-height:48px;padding:0 24px;border:0;border-radius:24px;background:var(--acc);color:#fff;font-weight:700;cursor:pointer}
+.dl:disabled{opacity:.4}
+#msg{font-size:14px;color:var(--soft);min-height:20px}
+</style>
+
+<style>
+nav{display:flex;align-items:center;gap:14px;width:min(94vw,500px);justify-content:space-between}
+nav button{min-width:44px;min-height:44px;border-radius:22px;border:0;background:rgba(246,241,227,.22);color:#fff;padding:0 18px;cursor:pointer;font-weight:700}
+nav button:focus-visible,.pol .shot:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+nav button:disabled{opacity:.3}
+#pg{font-size:14px;color:#d8e2d6;text-align:center;flex:1;white-space:nowrap}
+nav .mini{padding:0 12px;font-size:14px;font-weight:400}
+.front{touch-action:pan-y}
+.page.lift .face.front{box-shadow:-10px 20px 50px rgba(0,0,0,.45),inset 14px 0 18px -12px rgba(0,0,0,.25)}
+#luz{position:absolute;inset:-40px;z-index:999;pointer-events:none;opacity:0;transition:opacity 1.2s;--lx:50%;--ly:40%;background:radial-gradient(circle at calc(var(--lx) + 40px) calc(var(--ly) + 40px),rgba(255,200,120,.12) 0,rgba(0,0,0,0) 110px,rgba(4,8,6,.55) 190px,rgba(4,8,6,.86) 300px)}
+body.noche{background:radial-gradient(120% 80% at 50% 0%,#101b14,#050a07)}
+body.noche #luz{opacity:1}
+body.noche .face{filter:sepia(.25)}
+.ilu{display:block;width:100%;height:auto;margin:-4px 0 6px}
+</style>
+<nav>
+  <button id="prev" aria-label="Página anterior">‹ Atrás</button>
+  <span id="pg"></span>
+  <button id="modo" class="mini">Noche</button>
+  <button id="next" aria-label="Página siguiente">Pasar ›</button>
+</nav>
+
+<script>
+{
+/* ====== EDITA AQUÍ LAS MISIONES ====== */
+const MISIONES=[
+ {id:'ruta',c:'Ruta',t:'Encuentra el refugio',lugar:'Iglesia de Coo → bosque',reto:'La expedición empieza en la puerta de la iglesia de Coo. Desde ahí hay que subir por el bosque hasta el refugio. Hay senda, pero el monte no pone carteles: en cada cruce decides tú.',extra:'Regla: tú guías y Aaron solo te sigue. Si te atascas, puedes pedir UNA pista en toda la subida.',foto:'Tú en la puerta del refugio, recién llegado.'},
+ {id:'lena',c:'Leña',t:'Leña para la noche',lugar:'Alrededores del refugio',reto:'Sin leña no hay fuego y sin fuego no hay cena. Recoge madera muerta y seca del suelo: ramitas finas como cerillas, palos como un dedo y troncos como tu brazo.',extra:'Nunca de árboles vivos. Reto: una pila que llegue a tus rodillas.',foto:'Tu montón de leña (o tú con los brazos cargados).'},
+ {id:'agua',c:'Agua',t:'Agua de la fuente',lugar:'La fuente',reto:'Ve a la fuente y vuelve con las garrafas llenas sin derramar. Fíjate bien en el camino: mañana tendrás que ir sin compañía.',extra:'Bonus: encuentra algo en el camino que te sirva de señal para no perderte.',foto:'La fuente con tus garrafas llenas.'},
+ {id:'fuego',c:'Fuego',t:'Que se haga el fuego',lugar:'Chimenea / hogar',reto:'Enciende el fuego con la leña que has traído. Primero lo fino, luego lo mediano, al final lo gordo.',extra:'Reto: como máximo 3 cerillas. Si se apaga, empiezas a contar de nuevo.',foto:'Las primeras llamas.'},
+ {id:'cena',c:'Cena',t:'Cocinero de monte',lugar:'Junto al fuego',reto:'Prepara la cena al fuego. Vale todo menos abrir algo y comerlo frío.',extra:'El cocinero no friega. El que friega elige la música (o el silencio).',foto:'El plato humeante, antes del primer bocado.'},
+ {id:'hogar',c:'Hogar',t:'Hacer del refugio un hogar',lugar:'Dentro del refugio',reto:'Barrer, ordenar, preparar las camas y dejar cada cosa en su sitio. Y si toca, coger la brocha y ayudar a tapar pintadas con blanco.',extra:'Elige un rincón que sea "tuyo" para estos días.',foto:'Un rincón antes y después (o tú con la brocha en la mano).'},
+ {id:'rastro',c:'Rastro',t:'Rastreador',lugar:'Paseo por el monte',reto:'Sal a andar con los ojos bien abiertos y encuentra un animal. Si no se deja ver, vale una huella, una pluma, un excremento o cualquier rastro.',extra:'Camina despacio y en silencio los últimos 5 minutos. Ahí es cuando aparecen.',foto:'Tu hallazgo, lo más cerca que puedas.'},
+ {id:'manualidad',c:'Manos',t:'Manos a la obra',lugar:'Donde quieras',reto:'Fabrica algo solo con lo que encuentres alrededor: un cucharón, un colgador, una figura, un móvil de ramas…',extra:'Lo que hagas se queda en el refugio para el próximo que suba.',foto:'Tu creación.'},
+ {id:'atardecer',c:'Ocaso',t:'Caza del atardecer',lugar:'El mejor mirador cercano',reto:'Encuentra el mejor sitio cerca del refugio para ver caer el sol y llega antes de que se esconda.',extra:'Lleva algo caliente para beber. Se agradece.',foto:'El último rayo de sol.'},
+ {id:'noche',c:'Estrellas',t:'Guardián de la noche',lugar:'Fuera del refugio',reto:'Apagad todas las linternas durante 5 minutos. Encuentra la Osa Mayor (estás en Silla de Oso, es obligatorio) y, desde ella, la Estrella Polar.',extra:'Pista: prolonga 5 veces la distancia entre las dos estrellas del borde del "cazo".',foto:'El cielo de noche, o tú con la frontal encendida.'},
+ {id:'amanecer',c:'Alba',t:'El primer café',lugar:'Refugio, al alba',reto:'Madruga antes que el sol, revive las brasas y prepara el desayuno para los dos.',extra:'Si las brasas siguen vivas, no gastes cerillas.',foto:'El desayuno con el valle de fondo.'},
+ {id:'rastrocero',c:'Rastro 0',t:'Rastro cero',lugar:'Antes de bajar',reto:'Deja el refugio mejor de lo que lo encontraste: leña repuesta para el siguiente, ceniza apagada y toda la basura en la mochila.',extra:'Última comprobación: ¿algo que no estaba cuando llegaste? Que baje contigo.',foto:'Foto de los dos en la puerta antes de bajar.'}
+];
+/* ===================================== */
+
+const N=MISIONES.length,OFF=3; /* portada, mapa, pasaporte */
+const book=document.getElementById('book'),pg=document.getElementById('pg'),prev=document.getElementById('prev'),next=document.getElementById('next');
+const fotos={},notas={};let cur=0,db=null,nombreVal='';
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const hecha=i=>!!fotos[MISIONES[i].id];
+let REV=location.hash==='#revisar';
+const abierta=i=>REV||i===0||hecha(i-1);
+const total=()=>MISIONES.filter((m,i)=>hecha(i)).length;
+
+const cam='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M3 8h4l2-3h6l2 3h4v11H3z"/><circle cx="12" cy="13" r="4"/></svg>';
+const candado='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><rect x="5" y="10" width="14" height="10" rx="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3"/><circle cx="12" cy="15" r="1.3" fill="currentColor"/></svg>';
+const mont='<svg viewBox="0 0 300 150"><path d="M0 150 L70 60 L110 100 L170 20 L240 110 L270 80 L300 110 V150Z" fill="#3c6146"/><path d="M170 20 L190 48 L178 44 L166 54 L156 42Z" fill="#f6f1e3"/><g fill="#1c3324"><path d="M30 150l14-40 14 40z"/><path d="M60 150l12-34 12 34z"/><path d="M230 150l14-42 14 42z"/><path d="M258 150l11-30 11 30z"/></g><rect x="128" y="118" width="40" height="32" fill="#8a6a46"/><path d="M122 120 L148 98 L174 120Z" fill="#5a4330"/><rect x="143" y="132" width="10" height="18" fill="#2a1d12"/><g id="sol" role="button" tabindex="0" aria-label="Sol" style="cursor:pointer"><circle cx="246" cy="34" r="30" fill="transparent"/><circle cx="246" cy="34" r="12" fill="#e8602c"/></g></svg>';
+
+/* ilustraciones de cada misión (viewBox 300x90) */
+const V='#2f4d38',V2='#3c6146',M='#8a6a46',M2='#5a4330',O='#e8602c',A='#9cc2d6',Y='#f2b632';
+const pino=(x,s=1)=>`<path d="M${x} ${84-40*s}l${-13*s} ${24*s}h${26*s}z M${x} ${84-30*s}l${-16*s} ${30*s}h${32*s}z" fill="${V}"/>`;
+const tronco=(x,y,l=70)=>`<rect x="${x}" y="${y}" width="${l}" height="14" rx="7" fill="${M}"/><circle cx="${x+l}" cy="${y+7}" r="7" fill="#c9a878" stroke="${M2}" stroke-width="2"/>`;
+const llamas=(x,y,s=1)=>`<path d="M${x} ${y}c${-18*s} ${-14*s} ${-6*s} ${-30*s} ${2*s} ${-46*s}c${4*s} ${14*s} ${18*s} ${18*s} ${14*s} ${36*s}c${-2*s} ${8*s} ${-8*s} ${10*s} ${-16*s} ${10*s}z" fill="${O}"/><path d="M${x+2*s} ${y}c${-8*s} ${-6*s} ${-4*s} ${-16*s} ${2*s} ${-24*s}c${2*s} ${8*s} ${10*s} ${12*s} ${6*s} ${20*s}z" fill="${Y}"/>`;
+const ILU={
+ ruta:`<g transform="translate(40 44)"><rect x="-14" y="10" width="28" height="30" fill="${M}"/><path d="M-18 10 L0 -8 L18 10Z" fill="${M2}"/><path d="M0 -24v14M-6 -18h12" stroke="${M2}" stroke-width="3"/></g><path d="M62 80 Q110 60 140 74 T210 60" fill="none" stroke="${O}" stroke-width="3" stroke-dasharray="3 7" stroke-linecap="round"/>${pino(150)}${pino(176,.8)}${pino(196)}<g transform="translate(250 46)"><circle r="24" fill="#fff" stroke="${V}" stroke-width="3"/><path d="M0 -17 L6 0 L0 17 L-6 0Z" fill="${V2}"/><path d="M0 -17 L6 0 L-6 0Z" fill="${O}"/></g>`,
+ lena:`${tronco(40,70,90)}${tronco(52,56,80)}${tronco(64,42,70)}<g transform="rotate(-30 210 50)"><rect x="205" y="20" width="9" height="64" rx="3" fill="${M}"/><path d="M198 18 h30 l6 14 h-36z" fill="#8a9a96"/></g>${pino(270,.9)}`,
+ agua:`<rect x="30" y="40" width="70" height="44" rx="4" fill="${V2}"/><rect x="40" y="30" width="16" height="12" fill="${M2}"/><path d="M110 22 h36 v8 h-8 v10 h-6v-10h-22z" fill="#8a9a96"/><path d="M132 44 q-5 10 0 14 q5 -4 0 -14z" fill="${A}"/><path d="M118 84 q30 -12 60 0z" fill="${A}"/><rect x="200" y="36" width="60" height="48" rx="6" fill="${A}" opacity=".7"/><rect x="214" y="28" width="12" height="10" fill="${M2}"/>`,
+ fuego:`${tronco(95,70,60)}<g transform="rotate(-20 150 70)">${tronco(110,64,50)}</g>${llamas(150,70,1.3)}<circle cx="200" cy="30" r="2" fill="${Y}"/><circle cx="112" cy="22" r="2" fill="${Y}"/><circle cx="184" cy="14" r="1.5" fill="${O}"/>`,
+ cena:`${llamas(150,84,.9)}<path d="M100 18 L150 0 L200 18" fill="none" stroke="${M2}" stroke-width="2"/><path d="M112 28 h76 v18 a38 16 0 0 1 -76 0z" fill="#3b3b3b"/><rect x="106" y="24" width="88" height="7" rx="3" fill="#555"/><path d="M130 18 q6 -10 0 -18 M150 16 q6 -10 0 -16 M170 18 q6 -10 0 -18" fill="none" stroke="#b9b09a" stroke-width="2"/>`,
+ hogar:`<rect x="40" y="30" width="110" height="54" fill="#fff" stroke="${M2}" stroke-width="2"/><path d="M40 30 L95 6 L150 30" fill="${M2}"/><rect x="85" y="52" width="20" height="32" fill="${M}"/><rect x="190" y="52" width="40" height="32" fill="#e9e5da" stroke="#999" stroke-width="2"/><path d="M200 52 q10 -12 20 0" fill="none" stroke="#999" stroke-width="2"/><rect x="246" y="10" width="7" height="66" fill="${M}" transform="rotate(12 250 44)"/><path d="M252 70 l-16 14 h40z" fill="${Y}" transform="rotate(12 250 44)"/>`,
+ rastro:[[70,70],[110,50],[150,64],[190,42],[230,56]].map(([x,y],i)=>`<g transform="translate(${x} ${y}) rotate(${i%2?15:-15})" fill="${M2}"><ellipse cx="0" cy="8" rx="9" ry="7"/><circle cx="-9" cy="-4" r="3.5"/><circle cx="-3" cy="-9" r="3.5"/><circle cx="4" cy="-9" r="3.5"/><circle cx="10" cy="-4" r="3.5"/></g>`).join('')+`<path d="M262 84 q4 -40 20 -60 q-6 30 -14 60" fill="${V2}"/>`,
+ manualidad:`<g transform="rotate(-25 110 50)"><ellipse cx="80" cy="50" rx="22" ry="14" fill="#c9a878" stroke="${M2}" stroke-width="2"/><rect x="100" y="46" width="70" height="8" rx="4" fill="#c9a878" stroke="${M2}" stroke-width="2"/></g><g transform="rotate(20 220 50)"><rect x="200" y="44" width="40" height="12" rx="4" fill="${M2}"/><path d="M240 46 h40 l-10 10 h-30z" fill="#b8c2c0"/></g><path d="M150 84 l6 -8 l4 8 l7 -6 l2 6" fill="none" stroke="#c9a878" stroke-width="2"/>`,
+ atardecer:`<circle cx="150" cy="70" r="30" fill="${O}"/>${[-60,-30,0,30,60].map(a=>`<path d="M150 70 L${150+60*Math.sin(a*Math.PI/180)} ${70-60*Math.cos(a*Math.PI/180)}" stroke="${Y}" stroke-width="3" stroke-dasharray="4 12" stroke-dashoffset="-38"/>`).join('')}<path d="M0 84 L60 50 L100 70 L160 40 L230 72 L270 56 L300 66 V90 H0z" fill="${V2}"/>`,
+ noche:`<rect x="0" y="0" width="300" height="84" rx="8" fill="#1d2f3a"/>${[[60,60],[90,52],[118,56],[140,42],[150,22],[186,18],[190,44]].map((p,i,a)=>i?`<path d="M${a[i-1][0]} ${a[i-1][1]} L${p[0]} ${p[1]}" stroke="#9cc2d6" stroke-width="1.5" opacity=".7"/>`:'').join('')}<path d="M140 42 L190 44" stroke="#9cc2d6" stroke-width="1.5" opacity=".7"/><path d="M186 18 L236 8" stroke="${Y}" stroke-width="1.5" stroke-dasharray="3 4"/>${[[60,60],[90,52],[118,56],[140,42],[150,22],[186,18],[190,44]].map(([x,y])=>`<circle cx="${x}" cy="${y}" r="3.5" fill="#fff"/>`).join('')}<circle cx="246" cy="6" r="5" fill="${Y}"/><circle cx="30" cy="20" r="1.5" fill="#fff"/><circle cx="270" cy="60" r="1.5" fill="#fff"/><circle cx="220" cy="70" r="1.2" fill="#fff"/>`,
+ amanecer:`<path d="M0 84 L50 60 L110 74 L170 50 L240 76 L300 60 V84z" fill="${V2}"/><circle cx="220" cy="62" r="22" fill="${Y}"/><path d="M90 40 h50 v30 a10 10 0 0 1 -10 10 h-30 a10 10 0 0 1 -10 -10z" fill="#fff" stroke="${M2}" stroke-width="2.5"/><path d="M140 48 q16 0 14 14 q-2 8 -14 8" fill="none" stroke="${M2}" stroke-width="2.5"/><path d="M104 30 q6 -10 0 -20 M120 30 q6 -10 0 -20" fill="none" stroke="#b9b09a" stroke-width="2.5"/>`,
+ rastrocero:`<path d="M110 20 h60 a10 10 0 0 1 10 10 v54 h-80 v-54 a10 10 0 0 1 10 -10z" fill="${V2}"/><rect x="118" y="50" width="44" height="24" rx="4" fill="${V}"/><path d="M125 20 q15 -18 30 0" fill="none" stroke="${M2}" stroke-width="4"/><path d="M222 74 q-4 -40 34 -52 q4 40 -34 52z" fill="${O}"/><path d="M222 74 L248 32" stroke="${M2}" stroke-width="2"/>${pino(50)}`
+};
+
+/* marcas de uso en algunas páginas (índice de misión) */
+const cafe=(t,r,rot)=>`<svg class="deco" style="top:${t}px;right:${r}px;width:90px;transform:rotate(${rot}deg)" viewBox="0 0 100 100"><circle cx="50" cy="50" r="38" fill="none" stroke="#8a5a2b" stroke-width="5" stroke-dasharray="160 12 40 9" opacity=".5"/><circle cx="50" cy="50" r="34" fill="none" stroke="#8a5a2b" stroke-width="1.5" opacity=".35"/></svg>`;
+const hojaSeca=(t,r,rot,c)=>`<svg class="deco" style="top:${t}px;right:${r}px;width:56px;transform:rotate(${rot}deg)" viewBox="0 0 60 100"><path d="M30 95 C-5 60 5 20 30 4 C55 20 65 60 30 95Z" fill="${c}"/><path d="M30 98 V10 M30 40 L16 28 M30 55 L44 42 M30 70 L18 60" stroke="rgba(0,0,0,.25)" stroke-width="1.5" fill="none"/></svg>`;
+const hollin=(t,r)=>`<svg class="deco" style="top:${t}px;right:${r}px;width:46px;transform:rotate(-20deg)" viewBox="0 0 50 60"><ellipse cx="25" cy="30" rx="18" ry="24" fill="none" stroke="#333" stroke-width="2.4" stroke-dasharray="14 4" opacity=".45"/><ellipse cx="25" cy="30" rx="11" ry="16" fill="none" stroke="#333" stroke-width="2" stroke-dasharray="10 4" opacity=".4"/><ellipse cx="25" cy="30" rx="5" ry="8" fill="none" stroke="#333" stroke-width="1.8" opacity=".35"/></svg>`;
+const DECO={2:hojaSeca(140,6,24,'#c2763a'),3:hollin(60,14),4:cafe(300,0,20),7:hojaSeca(70,4,-30,'#6f8f4a'),10:cafe(150,0,-40),11:hojaSeca(120,8,10,'#b5532a')};
+
+/* celebración */
+function fiesta(grande){
+  try{navigator.vibrate&&navigator.vibrate(grande?[80,60,80,60,200]:60)}catch(e){}
+  if(matchMedia('(prefers-reduced-motion: reduce)').matches)return;
+  const r=book.getBoundingClientRect(),cx=r.left+r.width/2,cy=r.top+r.height*.62,n=grande?110:34,cols=['#e8602c','#f2b632','#6f8f4a','#c2763a','#3c6146'];
+  for(let k=0;k<n;k++){const p=document.createElement('i'),ch=Math.random()<.4,a=Math.random()*Math.PI*2,dist=(grande?220:130)+Math.random()*(grande?260:110);
+    const x0=grande?Math.random()*innerWidth:cx,y0=grande?-20:cy,x1=grande?x0+(Math.random()-.5)*160:cx+Math.cos(a)*dist,y1=grande?innerHeight+30:cy+Math.sin(a)*dist-60;
+    p.className='part'+(ch?' chispa':'');p.style.cssText=`--s:${ch?5+Math.random()*4:12+Math.random()*10}px;--c:${ch?'#f2b632':cols[k%cols.length]};--x0:${x0}px;--y0:${y0}px;--x1:${x1}px;--y1:${y1}px;--r:${(Math.random()-.5)*900}deg;--d:${grande?2.2+Math.random()*1.6:.9+Math.random()*.6}s;animation-delay:${grande?Math.random()*1.2:0}s`;
+    document.body.appendChild(p);setTimeout(()=>p.remove(),4200)}
+}
+
+/* puntos del mapa: inicio (iglesia) + una parada por misión */
+const P=[[150,390],[150,262],[96,236],[58,200],[80,160],[128,140],[182,150],[228,172],[254,128],[220,92],[168,76],[116,60],[150,26]];
+const trazo='M'+P.map(p=>p.join(' ')).join(' L');
+const arboles=[[60,330],[95,350],[210,340],[240,310],[110,300],[195,295],[40,270],[280,215],[30,120],[270,60],[60,60],[25,25]].map(([x,y])=>`<path d="M${x} ${y}l-9 18h18z" fill="#3c6146"/><path d="M${x} ${y+8}l-11 20h22z" fill="#2f4d38"/>`).join('');
+
+const portada=()=>`<section class="page cover"><div class="face front">
+<div><p class="hint">Expedición · Coo, Cantabria</p><h1>Libro de misiones</h1><p>Refugio de Silla de Oso</p></div>
+${mont}
+<div><label class="hint" for="nombre">Este libro pertenece a</label><input id="nombre" placeholder="tu nombre de explorador" autocomplete="off"><p class="hint">Cada página es una misión. Supérala, haz la foto y se desbloqueará la siguiente. Desliza o pulsa “Pasar” →</p></div>
+</div><div class="face back"></div><div class="shade"></div></section>`;
+
+const mapa=()=>`<section class="page mapa"><div class="face front">
+<div class="num"><span>De la iglesia al refugio</span><b>Mapa</b></div>
+<svg viewBox="0 0 300 410" role="img" aria-label="Mapa del recorrido con las misiones">
+${arboles}
+<path d="M0 300 Q80 270 150 290 T300 280" fill="none" stroke="#9cc2d6" stroke-width="5" opacity=".6"/>
+<path d="${trazo}" fill="none" stroke="#b9b09a" stroke-width="4" stroke-dasharray="2 8" stroke-linecap="round" stroke-linejoin="round"/>
+<path class="prog" id="prog" d="${trazo}" pathLength="${N}" fill="none" stroke="#e8602c" stroke-width="5" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="0 ${N}"/>
+<g transform="translate(150 390)"><rect x="-12" y="-14" width="24" height="18" fill="#8a6a46"/><path d="M-15 -14 L0 -28 L15 -14Z" fill="#5a4330"/><path d="M0 -40v14M-5 -34h10" stroke="#5a4330" stroke-width="2.5"/></g>
+<text x="172" y="394" font-family="Caveat,cursive" font-size="18" fill="#5d6b5f">Iglesia de Coo</text>
+<g id="marks"></g>
+</svg></div><div class="face back"></div><div class="shade"></div></section>`;
+
+const pasaporte=()=>`<section class="page"><div class="face front">
+<div class="num"><span>Toca un sello para ir a su misión</span><b>Pasaporte</b></div>
+<h2>Sellos de la expedición</h2><div class="pas" id="pas"></div>
+</div><div class="face back"></div><div class="shade"></div></section>`;
+
+const pagina=(m,i)=>`<section class="page"><div class="face front" id="pf-${i}"></div><div class="face back"></div><div class="shade"></div></section>`;
+
+const final=()=>`<section class="page"><div class="face front" style="text-align:center;display:flex;flex-direction:column;justify-content:center;gap:10px">
+<h2 id="fintit">Expedición completada</h2><p class="reto" id="resumen"></p><div class="mos" id="mos"></div>
+<button class="dl" id="dl">Descargar álbum</button><p id="msg"></p><a class="dl" id="verAlbum" href="album.html" style="display:flex;width:fit-content;align-items:center;text-decoration:none;background:#2f4d38;margin-top:8px">Ver álbum compartido</a>
+<p class="foto-obj">Un solo archivo con todas las fotos y notas, para guardarlo de recuerdo o enviarlo.</p>
+</div><div class="face back"></div><div class="shade"></div></section>`;
+
+book.insertAdjacentHTML('beforeend',portada()+mapa()+pasaporte()+MISIONES.map(pagina).join('')+final());
+const pages=[...book.querySelectorAll('.page')];
+pages.forEach((p,i)=>p.style.zIndex=pages.length-i);
+
+function fecha(t){const d=new Date(t);return d.toLocaleDateString('es-ES',{day:'numeric',month:'short'})+' · '+d.toLocaleTimeString('es-ES',{hour:'2-digit',minute:'2-digit'})}
+
+function renderMision(i,nueva){
+  const m=MISIONES[i],el=document.getElementById('pf-'+i);
+  if(!abierta(i)){el.innerHTML=`<div class="lock">${candado}<h2>Misión ${i+1}</h2><p>Bloqueada. Supera “${esc(MISIONES[i-1].t)}” y haz su foto para abrirla.</p></div>`;return}
+  const f=fotos[m.id];
+  el.innerHTML=`<div class="num"><span>${esc(m.lugar)}</span><b>${i+1}</b></div>
+${ILU[m.id]?`<svg class="ilu" viewBox="0 0 300 90" aria-hidden="true"><path d="M0 84 H300" stroke="#d9cfb6" stroke-width="2"/>${ILU[m.id]}</svg>`:''}
+<h2>${esc(m.t)}</h2><p class="reto">${esc(m.reto)}</p><p class="extra">${esc(m.extra)}</p>
+<p class="foto-obj">Foto de la misión: <strong>${esc(m.foto)}</strong></p>
+<div class="pol">${f?`<span class="sello${nueva?' pop':''}">¡Superada!</span><img alt="Foto de la misión"><div class="cap"></div>`:`<label class="shot" for="in-${m.id}" tabindex="0">${cam}<span>Toca para hacer la foto</span></label><div class="cap"></div>`}</div>
+${f?`<textarea class="nota" data-id="${m.id}" rows="2" placeholder="Lo más difícil fue…"></textarea><label class="redo" for="in-${m.id}">Repetir foto</label>`:''}
+<input type="file" accept="image/*" capture="environment" id="in-${m.id}" data-id="${m.id}">${DECO[i]||''}`;
+  if(f){el.querySelector('img').src=f.src;el.querySelector('.cap').textContent=fecha(f.t);el.querySelector('.nota').value=notas[m.id]||''}
+}
+
+function renderResumen(){
+  const n=total();
+  document.getElementById('prog').setAttribute('stroke-dasharray',`${n} ${N}`);
+  document.getElementById('marks').innerHTML=MISIONES.map((m,i)=>{const [x,y]=P[i+1],ok=hecha(i);return `<g data-go="${i}" style="cursor:pointer"><circle cx="${x}" cy="${y}" r="13" fill="${ok?'#e8602c':'#f6f1e3'}" stroke="${ok?'#e8602c':'#b9b09a'}" stroke-width="2.5"/><text x="${x}" y="${y+5}" text-anchor="middle" font-family="Nunito,sans-serif" font-weight="700" font-size="13" fill="${ok?'#fff':'#8a8170'}">${i+1}</text></g>`}).join('')
+   +`<g transform="translate(${P[1][0]+22} ${P[1][1]-6})"><rect x="0" y="-6" width="22" height="16" fill="#8a6a46"/><path d="M-3 -6 L11 -18 L25 -6Z" fill="#5a4330"/></g><text x="${P[1][0]+52}" y="${P[1][1]+8}" font-family="Caveat,cursive" font-size="18" fill="#5d6b5f">Refugio</text>`;
+  document.getElementById('pas').innerHTML=MISIONES.map((m,i)=>`<button class="st${hecha(i)?' ok':''}" data-go="${i}" style="transform:rotate(${hecha(i)?((i*37)%17)-8:0}deg)" aria-label="Misión ${i+1}: ${esc(m.t)}"><b>${i+1}</b><span>${abierta(i)?esc(m.c):'???'}</span></button>`).join('');
+  document.getElementById('resumen').textContent=n===N?`¡Las ${N} misiones superadas!`:`${n} de ${N} misiones superadas.`;
+  document.getElementById('fintit').textContent=n===N?'Expedición completada':'Tu expedición';
+  const mos=document.getElementById('mos');
+  mos.innerHTML=MISIONES.map((m,i)=>`<div class="mi" style="transform:rotate(${((i*53)%9)-4}deg)">${hecha(i)?'<img alt="">':`<span>${i+1}</span>`}</div>`).join('');
+  [...mos.children].forEach((d,i)=>{const im=d.querySelector('img');if(im)im.src=fotos[MISIONES[i].id].src});
+  book.style.setProperty('--rest',Math.max(0,pages.length-1-cur));
+  document.getElementById('dl').disabled=n===0;
+}
+
+/* sonido de página (generado, sin archivos) */
+let actx=null;
+function hoja(){try{actx=actx||new (window.AudioContext||window.webkitAudioContext)();const d=.45,b=actx.createBuffer(1,actx.sampleRate*d,actx.sampleRate),c=b.getChannelData(0);for(let i=0;i<c.length;i++){const t=i/c.length;c[i]=(Math.random()*2-1)*Math.sin(Math.PI*t)**2*(.6+.4*Math.random())}const s=actx.createBufferSource(),f=actx.createBiquadFilter(),g=actx.createGain();f.type='bandpass';f.frequency.value=2600;f.Q.value=.7;g.gain.value=.5;s.buffer=b;s.connect(f).connect(g).connect(actx.destination);s.start()}catch(e){}}
+
+function ir(n,sonar=true){
+  const nn=Math.max(0,Math.min(pages.length-1,n));
+  if(nn!==cur&&sonar)hoja();
+  cur=nn;
+  pages.forEach((p,i)=>p.classList.toggle('flipped',i<cur));book.style.setProperty('--rest',pages.length-1-cur);
+  const mi=cur-OFF;
+  pg.textContent=cur===0?'Portada':cur===1?'Mapa':cur===2?'Pasaporte':cur===pages.length-1?'Final':`Misión ${mi+1}/${N}`;
+  prev.disabled=cur===0;next.disabled=cur===pages.length-1;
+}
+prev.onclick=()=>ir(cur-1);next.onclick=()=>ir(cur+1);
+book.addEventListener('click',e=>{const g=e.target.closest('[data-go]');if(g)ir(OFF+ +g.dataset.go)});
+document.addEventListener('keydown',e=>{if(/INPUT|TEXTAREA/.test(e.target.tagName))return;if(e.key==='ArrowRight')ir(cur+1);if(e.key==='ArrowLeft')ir(cur-1)});
+let sx=0,sy=0;
+/* arrastrar la hoja con el dedo */
+let drag=null;
+book.addEventListener('pointerdown',e=>{if(e.target.closest('textarea,input')||(e.pointerType==='mouse'&&e.button!==0))return;drag={x:e.clientX,y:e.clientY,t:performance.now(),dir:0,id:e.pointerId}});
+book.addEventListener('pointermove',e=>{
+  luz(e);
+  if(!drag||e.pointerId!==drag.id)return;
+  const dx=e.clientX-drag.x,dy=e.clientY-drag.y,w=book.clientWidth;
+  if(!drag.dir){
+    if(Math.abs(dy)>12&&Math.abs(dy)>Math.abs(dx)){drag=null;return}
+    if(Math.abs(dx)<10)return;
+    const dir=dx<0?1:-1;
+    if((dir>0&&cur>=pages.length-1)||(dir<0&&cur<=0)){drag=null;return}
+    drag.dir=dir;drag.p=pages[dir>0?cur:cur-1];drag.s=drag.p.querySelector('.shade');
+    drag.p.style.transition='none';drag.p.style.visibility='visible';drag.s.style.transition='none';drag.p.classList.add('lift');
+    try{book.setPointerCapture(e.pointerId)}catch(_){}
+  }
+  const f=drag.dir>0?Math.min(1,Math.max(0,-dx/w)):1-Math.min(1,Math.max(0,dx/w));
+  drag.f=f;drag.p.style.transform=`rotateY(${-178*f}deg)`;drag.s.style.opacity=f;
+});
+function soltar(e){
+  if(!drag)return;const d=drag;drag=null;if(!d.dir)return;
+  const dx=e.clientX-d.x,v=Math.abs(dx)/(performance.now()-d.t);
+  const done=d.dir>0?(d.f>.35||(v>.6&&dx<0)):(d.f<.65||(v>.6&&dx>0));
+  d.p.classList.remove('lift');
+  d.p.style.transition=d.p.style.visibility=d.p.style.transform='';d.s.style.transition=d.s.style.opacity='';
+  ir(done?cur+d.dir:cur,done);
+}
+book.addEventListener('pointerup',soltar);book.addEventListener('pointercancel',soltar);
+
+/* modo noche: linterna */
+const luzEl=document.getElementById('luz'),modoBtn=document.getElementById('modo');let forzado=null;
+function luz(e){if(!document.body.classList.contains('noche'))return;const r=book.getBoundingClientRect();luzEl.style.setProperty('--lx',(e.clientX-r.left)+'px');luzEl.style.setProperty('--ly',(e.clientY-r.top)+'px')}
+document.addEventListener('pointermove',e=>{if(!drag)luz(e)});
+function modo(){const h=new Date().getHours(),n=forzado!==null?forzado:(h>=18||h<8);document.body.classList.toggle('noche',n);modoBtn.textContent=n?'Día':'Noche';modoBtn.setAttribute('aria-label',n?'Cambiar a modo día':'Cambiar a modo noche')}
+modoBtn.onclick=()=>{forzado=!document.body.classList.contains('noche');modo()};
+modo();setInterval(modo,60000);
+
+/* almacenamiento local (IndexedDB) */
+function abrir(){return new Promise(res=>{try{const r=indexedDB.open('libro-misiones-refugio',1);r.onupgradeneeded=()=>r.result.createObjectStore('f');r.onsuccess=()=>res(r.result);r.onerror=()=>res(null)}catch(e){res(null)}})}
+function guardar(k,v){try{if(db)db.transaction('f','readwrite').objectStore('f').put(v,k)}catch(e){}}
+function leerTodo(){return new Promise(res=>{try{const out={},tx=db.transaction('f').objectStore('f').openCursor();tx.onsuccess=()=>{const c=tx.result;if(c){out[c.key]=c.value;c.continue()}else res(out)};tx.onerror=()=>res({})}catch(e){res({})}})}
+
+function reducir(file){return new Promise((res,rej)=>{const url=URL.createObjectURL(file),img=new Image();img.onload=()=>{const max=1400,s=Math.min(1,max/Math.max(img.naturalWidth,img.naturalHeight)),c=document.createElement('canvas');c.width=Math.round(img.naturalWidth*s);c.height=Math.round(img.naturalHeight*s);c.getContext('2d').drawImage(img,0,0,c.width,c.height);URL.revokeObjectURL(url);res(c.toDataURL('image/jpeg',.85))};img.onerror=rej;img.src=url})}
+
+book.addEventListener('change',async e=>{
+  const inp=e.target;if(inp.type!=='file'||!inp.files[0])return;
+  const id=inp.dataset.id,i=MISIONES.findIndex(m=>m.id===id);
+  try{const antes=hecha(i);const src=await reducir(inp.files[0]);fotos[id]={src,t:Date.now()};guardar(id,fotos[id]);encolar(id);renderMision(i,true);if(i+1<N)renderMision(i+1);renderResumen();
+    if(!antes){const fin=total()===N;fiesta(fin);if(fin)setTimeout(()=>ir(pages.length-1),1600)}}catch(err){}
+});
+let tNota;
+book.addEventListener('input',e=>{const t=e.target;if(t.classList.contains('nota')){notas[t.dataset.id]=t.value;clearTimeout(tNota);tNota=setTimeout(()=>{guardar('nota-'+t.dataset.id,t.value);encolar(t.dataset.id)},600)}});
+book.addEventListener('keydown',e=>{if((e.key==='Enter'||e.key===' ')&&e.target.classList.contains('shot')){e.preventDefault();e.target.click()}});
+const nombre=document.getElementById('nombre');
+nombre.addEventListener('input',()=>{nombreVal=nombre.value;guardar('__nombre',nombre.value)});
+nombre.addEventListener('change',()=>{Object.keys(fotos).forEach(encolar)});
+
+/* álbum descargable: un HTML con todo dentro */
+function album(){
+  const items=MISIONES.map((m,i)=>{const f=fotos[m.id];if(!f)return '';return `<article><h2>${i+1}. ${esc(m.t)}</h2><img src="${f.src}" alt=""><p class="d">${esc(fecha(f.t))}</p>${notas[m.id]?`<p class="n">${esc(notas[m.id])}</p>`:''}</article>`}).join('');
+  return `<!DOCTYPE html><html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Álbum del refugio</title><style>body{margin:0;background:#2f4d38;font:16px/1.5 system-ui,sans-serif;color:#1f2a22;padding:20px}main{max-width:620px;margin:auto}h1{font:700 48px/1 "Segoe Print","Bradley Hand",cursive;color:#f6f1e3;text-align:center}.s{color:#c9d6c8;text-align:center}article{background:#fff;padding:14px 14px 10px;margin:26px 0;box-shadow:0 8px 20px rgba(0,0,0,.3)}article:nth-child(odd){transform:rotate(-1deg)}article:nth-child(even){transform:rotate(1deg)}img{width:100%;display:block}h2{margin:0 0 10px;font-size:22px}.d{color:#777;font-size:14px;margin:8px 0 0}.n{font:22px/1.3 "Segoe Print","Bradley Hand",cursive;margin:6px 0 0}</style></head><body><main><h1>Expedición al refugio</h1><p class="s">${esc(nombreVal||'Explorador')} · Silla de Oso, Coo · ${total()} de ${N} misiones</p>${items}</main></body></html>`;
+}
+const msg=document.getElementById('msg');let descargas=null;
+document.getElementById('dl').addEventListener('click',async()=>{
+  const data=album(),filename='album-refugio-silla-de-oso.html';
+  msg.textContent='';
+  if(descargas){try{await descargas.save({filename,data});msg.textContent='Álbum guardado.'}catch(e){msg.textContent='No se pudo guardar desde aquí.'}return}
+  try{const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([data],{type:'text/html'}));a.download=filename;document.body.appendChild(a);a.click();a.remove();msg.textContent='Álbum descargado.'}catch(e){msg.textContent='No se pudo descargar.'}
+});
+
+MISIONES.forEach((m,i)=>renderMision(i));renderResumen();ir(0,false);
+/* modo revisión: toca el sol de la portada y escribe la clave */
+const PIN='6164';
+function revisar(v){REV=v;MISIONES.forEach((m,i)=>renderMision(i));renderResumen();pg.textContent=REV?'Modo revisión':'Portada'}
+document.body.insertAdjacentHTML('beforeend',`<div id="pinbox" hidden><form id="pinf"><p class="hand" id="pint">Clave del guía</p><input id="pin" type="password" inputmode="numeric" pattern="[0-9]*" maxlength="4" autocomplete="off" aria-label="Clave de 4 cifras"><div><button type="button" id="pinc">Cancelar</button><button type="submit">Entrar</button></div></form></div>`);
+const pinbox=document.getElementById('pinbox'),pin=document.getElementById('pin'),pint=document.getElementById('pint');
+function abrirPin(){pinbox.hidden=false;pin.value='';pint.textContent=REV?'Clave para volver a bloquear':'Clave del guía';setTimeout(()=>pin.focus(),50)}
+function cerrarPin(){pinbox.hidden=true;pin.blur()}
+function probar(){if(pin.value===PIN){cerrarPin();revisar(!REV)}else if(pin.value.length>=4){pin.value='';const f=document.getElementById('pinf');f.classList.remove('mal');void f.offsetWidth;f.classList.add('mal')}}
+pin.addEventListener('input',()=>{if(pin.value.length===4)probar()});
+document.getElementById('pinf').addEventListener('submit',e=>{e.preventDefault();probar()});
+document.getElementById('pinc').onclick=cerrarPin;
+pinbox.addEventListener('click',e=>{if(e.target===pinbox)cerrarPin()});
+const sol=document.getElementById('sol');
+sol.addEventListener('click',e=>{e.stopPropagation();abrirPin()});
+sol.addEventListener('pointerdown',e=>e.stopPropagation());
+sol.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();abrirPin()}});
+addEventListener('hashchange',()=>revisar(location.hash==='#revisar'));
+if(REV)pg.textContent='Modo revisión';
+
+/* ===== sincronización con el servidor (Supabase) ===== */
+const CFG=window.LIBRO_CONFIG||{},HAY=!!(CFG.url&&CFG.key&&!CFG.url.includes('TU-PROYECTO'));
+let dev='';try{dev=localStorage.getItem('libro-dev')||'';if(!dev){dev=(crypto.randomUUID?crypto.randomUUID():String(Date.now())+Math.random().toString(36).slice(2));localStorage.setItem('libro-dev',dev)}}catch(e){dev='anon-'+Date.now()}
+let cola=new Set(),subiendo=false,espera=5000;
+const syncEl=document.getElementById('sync');
+function estado(){
+  if(!syncEl)return;const n=cola.size;
+  syncEl.className=!HAY?'':n?'pend':'ok';
+  syncEl.querySelector('span').textContent=!HAY?'Guardado en el móvil':n?(navigator.onLine?`Subiendo ${n}…`:`${n} pendiente${n>1?'s':''} · se subirán al tener conexión`):'Todo subido al álbum';
+}
+function encolar(id){if(!HAY||!MISIONES.some(m=>m.id===id))return;cola.add(id);guardar('__cola',[...cola]);estado();subir()}
+async function subirUna(id){
+  const f=fotos[id];if(!f)return;
+  const m=MISIONES.find(x=>x.id===id),ruta=`${dev}/${id}.jpg`,H={apikey:CFG.key,Authorization:'Bearer '+CFG.key};
+  if(f.up!==f.t){
+    const blob=await (await fetch(f.src)).blob();
+    const r=await fetch(`${CFG.url}/storage/v1/object/${CFG.bucket||'fotos'}/${ruta}`,{method:'POST',headers:{...H,'Content-Type':'image/jpeg','x-upsert':'true','cache-control':'60'},body:blob});
+    if(!r.ok)throw new Error('foto '+r.status);
+    f.up=f.t;guardar(id,f);
+  }
+  const r2=await fetch(`${CFG.url}/rest/v1/fotos?on_conflict=dispositivo,mision`,{method:'POST',headers:{...H,'Content-Type':'application/json',Prefer:'resolution=merge-duplicates,return=minimal'},
+    body:JSON.stringify({dispositivo:dev,autor:nombreVal||'Explorador',mision:id,orden:MISIONES.indexOf(m)+1,titulo:m.t,nota:notas[id]||'',ruta,tomada:new Date(f.t).toISOString()})});
+  if(!r2.ok)throw new Error('datos '+r2.status);
+}
+async function subir(){
+  if(!HAY||subiendo||!cola.size||!navigator.onLine){estado();return}
+  subiendo=true;estado();
+  try{for(const id of [...cola]){await subirUna(id);cola.delete(id);guardar('__cola',[...cola]);estado()}espera=5000}
+  catch(e){espera=Math.min(espera*2,120000);setTimeout(subir,espera)}
+  finally{subiendo=false;estado()}
+}
+addEventListener('online',subir);addEventListener('offline',estado);
+document.addEventListener('visibilitychange',()=>{if(!document.hidden)subir()});
+setInterval(subir,30000);
+if(!HAY){const a=document.getElementById('verAlbum');if(a)a.style.display='none'}
+if('serviceWorker' in navigator)addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}));
+try{navigator.storage&&navigator.storage.persist&&navigator.storage.persist()}catch(e){}
+abrir().then(async d=>{db=d;if(!db){estado();return}const all=await leerTodo();if(Array.isArray(all.__cola))cola=new Set(all.__cola);delete all.__cola;
+  for(const k in all){if(k==='__nombre'){nombre.value=nombreVal=all[k]}else if(k.startsWith('nota-'))notas[k.slice(5)]=all[k];else fotos[k]=all[k]}
+  MISIONES.forEach((m,i)=>renderMision(i));renderResumen();estado();subir()});
+}
+</script>
+</body>
+</html>
